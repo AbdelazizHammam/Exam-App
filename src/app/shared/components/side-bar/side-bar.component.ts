@@ -1,9 +1,30 @@
-import { Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+
+import { AfterViewInit, Component, Inject, PLATFORM_ID, signal } from '@angular/core';
+
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-side-bar',
-  styleUrl: './side-bar.component.css',
+  imports: [RouterLink],
   templateUrl: './side-bar.component.html',
+  styleUrl: './side-bar.component.css',
 })
-export class SideBarComponent {}
+export class SideBarComponent implements AfterViewInit {
+  activeMenu = signal<'diplomas' | 'account'>('diplomas');
+
+  accountMenuOpen = signal(false);
+
+  constructor(@Inject(PLATFORM_ID) private platformId: object) {}
+
+  async ngAfterViewInit(): Promise<void> {
+    if (isPlatformBrowser(this.platformId)) {
+      const { initDrawers } = await import('flowbite');
+
+      initDrawers();
+    }
+  }
+  logout(): void {
+    
+  }
+}

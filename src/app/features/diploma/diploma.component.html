@@ -1,0 +1,41 @@
+<div class="min-h-screen bg-[#f5f8fd] text-slate-700">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <div class="min-h-screen md:ml-64">
+      <app-side-bar />
+    </div>
+
+    <!-- Main Content -->
+    <main class="min-w-0 flex-1">
+      <!-- Header -->
+      <div class="bg-white px-4 py-3">
+        <div class="text-base text-slate-400">
+          Diplomas/ {{ diplomaTitle() }} /
+          <span class="text-blue-500 font-semibold"> Exam </span>
+        </div>
+      </div>
+
+      <div class="min-h-screen bg-[#f5f8fd] p-4 md:p-6">
+        <!-- Page Title -->
+        <div class="mb-5 flex items-center gap-2">
+          <!-- Back Button -->
+          <button
+            type="button"
+            (click)="goBack()"
+            class="flex h-11 w-8 shrink-0 items-center justify-center border border-blue-500 bg-white text-blue-500 transition hover:bg-blue-50"
+          >
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+
+          <!-- Title -->
+          <div class="flex h-11 flex-1 items-center gap-3 bg-blue-600 px-4 text-white shadow-sm">
+            <i class="fa-solid fa-book-open text-xl"></i>
+            <h2 class="text-lg font-semibold">{{ diplomaTitle() }} Exams</h2>
+          </div>
+        </div>
+
+        <app-details-card />
+      </div>
+    </main>
+  </div>
+</div>

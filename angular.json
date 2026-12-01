@@ -35,6 +35,7 @@
               }
             ],
             "styles": [
+              "node_modules/ngx-spinner/animations/line-spin-fade-rotating.css",
               "./node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "src/styles.css"
             ],

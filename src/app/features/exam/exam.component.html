@@ -1,0 +1,190 @@
+
+<div class="min-h-screen bg-[#f5f8fd] text-slate-700">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <div class="min-h-screen md:ml-64">
+      <app-side-bar />
+    </div>
+
+    <!-- Main Content -->
+    <main class="min-w-0 flex-1">
+      <!-- Header -->
+      <div class="bg-white px-4 py-3">
+        <div class="text-base text-slate-400">
+          Diplomas / {{ diplomaTitle() }} /
+          <span class="font-semibold text-blue-500"> {{ examTitle() }} Exam </span>
+        </div>
+      </div>
+
+      <div class="min-h-screen bg-[#f5f8fd] p-4 md:p-6">
+        <!-- Page Title -->
+        <div class="mb-5 flex items-center gap-2">
+          <!-- Back Button -->
+          <button
+            type="button"
+            (click)="goBack()"
+            class="flex h-11 w-8 shrink-0 items-center justify-center border border-blue-500 bg-white text-blue-500 transition hover:bg-blue-50"
+          >
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+
+          <!-- Title -->
+          <div class="flex h-11 flex-1 items-center gap-3 bg-blue-600 px-4 text-white shadow-sm">
+            <i class="fa-regular fa-circle-question" style="color: rgb(255, 255, 255);"></i>
+            <h2 class="text-lg font-semibold">{{ examTitle() }} Exam</h2>
+          </div>
+        </div>
+
+        <div class="mx-auto max-w-5xl space-y-6 bg-white p-4">
+          <!-- Loading -->
+          @if (isLoading()) {
+            <p class="py-10 text-center text-slate-500">Loading questions...</p>
+          }
+
+          <!-- Loading Error -->
+          @else if (error()) {
+            <p class="py-10 text-center text-red-500">
+              {{ error() }}
+            </p>
+          }
+
+          <!-- Exam Result -->
+          @else if (isSubmitted()) {
+            <app-result (restart)="restartExam()" (explore)="exploreExams()" />
+          }
+
+          <!-- Exam Questions -->
+          @else if (currentQuestion(); as question) {
+            <!-- Exam Info & Timer -->
+            <div class="flex items-center justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <p class="mb-2 text-sm font-medium text-slate-600">
+                  {{ diplomaTitle() }} - {{ examTitle() }} Quiz
+                </p>
+
+                <!-- Progress -->
+                <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    class="h-full rounded-full bg-blue-600 transition-all duration-300"
+                    [style.width.%]="((currentQuestionIndex() + 1) / questions().length) * 100"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Question Counter -->
+              <div class="hidden text-right sm:block">
+                <p class="text-xs text-slate-400">Question</p>
+                <p class="font-semibold text-slate-700">
+                  {{ currentQuestionIndex() + 1 }} of {{ questions().length }}
+                </p>
+              </div>
+
+              <!-- Timer -->
+              <div
+                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] border-blue-600 bg-white shadow-sm"
+              >
+                <span class="text-xs font-bold text-slate-700">
+                  {{ formatTime(remainingTime()) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Question -->
+            <div class="pt-3">
+              <h3 class="text-lg font-bold leading-relaxed text-blue-600 md:text-xl">
+                {{ question.text }}
+              </h3>
+            </div>
+
+            <!-- Answers -->
+            <div class="space-y-2  pt-2 ">
+              @for (answer of question.answers; track answer.id; let i = $index) {
+                <button
+                  type="button"
+                  [disabled]="isSubmitting()"
+                  (click)="onSelectAnswer(answer.id)"
+                  class="flex w-full items-center gap-3 rounded-md px-3 py-3 text-left transition duration-200 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  [class.bg-blue-50]="selectedAnswers()[question.id] === answer.id"
+                  [class.bg-[#f5f8fd]]="selectedAnswers()[question.id] !== answer.id"
+                  [class.ring-1]="selectedAnswers()[question.id] === answer.id"
+                  [class.ring-blue-500]="selectedAnswers()[question.id] === answer.id"
+                  [class.shadow-sm]="selectedAnswers()[question.id] !== answer.id"
+                >
+                  <!-- Radio -->
+                  <span
+                    class="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full border"
+                    [class.border-blue-600]="selectedAnswers()[question.id] === answer.id"
+                    [class.border-slate-300]="selectedAnswers()[question.id] !== answer.id"
+                  >
+                    @if (selectedAnswers()[question.id] === answer.id) {
+                      <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                    }
+                  </span>
+
+                  <!-- Answer Label -->
+                  <span class="text-sm font-medium text-slate-700">
+                    {{ ['A', 'B', 'C', 'D'][i] }}.
+                  </span>
+
+                  <!-- Answer Text -->
+                  <span class="text-sm text-slate-700">
+                    {{ answer.text }}
+                  </span>
+                </button>
+              }
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex items-center gap-3 pt-2">
+              <!-- Previous -->
+              <button
+                type="button"
+                (click)="onPreviousQuestion()"
+                [disabled]="currentQuestionIndex() === 0 || isSubmitting()"
+                class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+                Previous
+              </button>
+
+              <!-- Next -->
+              <button
+                type="button"
+                (click)="onNextQuestion()"
+                [disabled]="currentQuestionIndex() === questions().length - 1 || isSubmitting()"
+                class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+
+              <!-- Submit Icon Button -->
+              <button
+                type="button"
+                (click)="onSubmitExam()"
+                [disabled]="isSubmitting()"
+                [title]="isSubmitting() ? 'Submitting...' : 'Submit Exam'"
+                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-green-600 text-white shadow-md transition hover:bg-green-700 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                @if (isSubmitting()) {
+                  <i class="fa-solid fa-spinner fa-spin text-lg"></i>
+                } @else {
+                  <i class="fa-solid fa-check text-lg"></i>
+                }
+              </button>
+            </div>
+
+            <!-- Submit Error -->
+            @if (submitError()) {
+              <p class="rounded-md bg-red-50 p-3 text-sm text-red-600">
+                {{ submitError() }}
+              </p>
+            }
+          } @else {
+            <p class="py-10 text-center text-slate-500">No question available.</p>
+          }
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

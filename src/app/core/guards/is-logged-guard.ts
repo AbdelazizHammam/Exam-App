@@ -9,7 +9,7 @@ export const isLoggedGuard: CanActivateFn = (route, state) => {
   if (isPlatformBrowser(id)) {
     const token = localStorage.getItem('token');
     if (token) {
-      return router.createUrlTree(['/home']);
+      return router.createUrlTree(['/dashboard']);
     }
   }
 

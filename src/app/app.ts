@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { LoginComponent } from './core/auth/login/login.component';
+import { NgxSpinnerComponent } from 'ngx-spinner';
 
 @Component({
-  imports: [RouterOutlet, LoginComponent],
+  imports: [RouterOutlet, NgxSpinnerComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

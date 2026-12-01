@@ -45,9 +45,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
-        path: 'home',
-        loadComponent: () => import('./features/home/home.component').then((c) => c.HomeComponent),
-        title: 'Home-Page',
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((c) => c.DashboardComponent),
+        title: 'Dashboard-Page',
+      },
+      {
+        path: 'diploma/:id',
+        loadComponent: () =>
+          import('./features/diploma/diploma.component').then((c) => c.DiplomaComponent),
+      },
+      {
+        path: 'exam/:diplomaId/:examId',
+        loadComponent: () => import('./features/exam/exam.component').then((c) => c.ExamComponent),
       },
     ],
   },

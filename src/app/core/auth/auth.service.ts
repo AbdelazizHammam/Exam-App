@@ -25,8 +25,10 @@ export class AuthService {
   submitVerifyEmail(data: object): Observable<any> {
     return this.httpClient.post(environment.baseUrl + 'auth/forgot-password', data);
   }
-  
+
   submitResetPassword(data: object): Observable<any> {
     return this.httpClient.post(environment.baseUrl + 'auth/reset-password', data);
   }
+
+
 }

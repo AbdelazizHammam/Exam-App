@@ -140,7 +140,7 @@ export class ForgotPasswordComponent implements OnInit {
     this.authService.submitResetPassword(data).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.router.navigate(['/login']);
+        this.router.navigate(['/dashboard']);
       },
 
       error: (err) => {

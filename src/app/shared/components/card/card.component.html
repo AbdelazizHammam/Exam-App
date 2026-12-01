@@ -1,0 +1,38 @@
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+  @for (diploma of diplomas(); track diploma.id) {
+    <div
+      tabindex="0"
+      (click)="goToDiploma(diploma.id)"
+      class="group relative h-[420px] cursor-pointer overflow-hidden bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+    >
+      <img
+        [src]="diploma.image"
+        [alt]="diploma.title"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 group-focus-within:scale-105"
+      />
+
+      <div class="pointer-events-none absolute inset-x-3 bottom-3 top-3 z-10 overflow-hidden">
+        <div
+          class="absolute inset-x-0 bottom-0 translate-y-[calc(100%-92px)] bg-blue-600 p-4 text-white shadow-lg transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:translate-y-0 group-focus-within:translate-y-0"
+        >
+          <h3 class="font-Inter text-lg font-bold tracking-wide">{{ diploma.title }}</h3>
+
+          <p class="mt-2 font-mono text-[13px] leading-5 text-blue-100">
+            {{ diploma.description }}
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+@if (isLoading()) {
+  <!-- Scroll to see more -->
+  <div class="flex flex-col items-center gap-2 py-7 text-center">
+    <p class="text-xs text-slate-500">Scroll to view more</p>
+    <span class="animate-bounce text-slate-400">⌄</span>
+  </div>
+}
+
+@if (!isLoading() && diplomas().length > 0 && currentPage() > totalPages()) {
+  <p class="py-6 text-center text-sm text-slate-500">No more diplomas.</p>
+}

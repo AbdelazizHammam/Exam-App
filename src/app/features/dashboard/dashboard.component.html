@@ -1,0 +1,33 @@
+<div class="min-h-screen bg-[#f5f8fd] text-slate-700">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <div class="min-h-screen md:ml-64">
+      <app-side-bar />
+    </div>
+
+    <!-- Main Content -->
+    <main class="min-w-0 flex-1">
+      <!-- White Header -->
+      <div class="bg-white px-4 py-3">
+        <!-- Header -->
+
+        <!-- Breadcrumb -->
+        <div class="text-base text-slate-400">Diplomas</div>
+      </div>
+
+      <!-- Page Content -->
+      <div class="min-h-screen bg-[#f5f8fd] p-4 md:p-6">
+        <!-- Page Title -->
+        <div class="mb-5 flex items-center gap-3 bg-blue-600 px-5 py-4 text-white shadow-sm">
+          <span class="text-xl"
+            ><i class="fa-solid fa-graduation-cap" style="color: rgb(255, 255, 255)"></i
+          ></span>
+          <h2 class="text-lg font-semibold">Diplomas</h2>
+        </div>
+
+        <!-- Content Cards -->
+        <app-card />
+      </div>
+    </main>
+  </div>
+</div>

@@ -59,7 +59,7 @@ export class LoginComponent implements OnInit {
         }
 
         this.msgError.set('');
-        this.router.navigate(['/home']);
+        this.router.navigate(['/dashboard']);
       },
 
       error: (err) => {
