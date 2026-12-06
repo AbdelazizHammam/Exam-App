@@ -1,0 +1,87 @@
+
+@if (isOpen()) {
+  <div
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"
+    (click)="close()"
+  >
+    <div
+      class="relative w-full max-w-[520px] overflow-hidden rounded-sm bg-white shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Close -->
+      <button
+        type="button"
+        (click)="close()"
+        [disabled]="isLoading()"
+        class="absolute right-4 top-3 z-10 cursor-pointer text-xl text-gray-500 transition hover:text-gray-800 disabled:cursor-not-allowed"
+      >
+        &times;
+      </button>
+
+      <!-- Content -->
+      <div class="px-8 pb-12 pt-12">
+
+        <!-- Icon -->
+        <div class="mb-8 flex justify-center">
+          <div class="flex h-[100px] w-[100px] items-center justify-center rounded-full bg-red-50">
+            <div class="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-red-100">
+              <i class="fa-solid fa-triangle-exclamation text-[38px] text-red-600"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="text-center">
+          <p class="font-mono text-base font-semibold leading-6 text-red-600">
+            Are you sure you want to delete your account?
+          </p>
+
+          <p class="mt-2 font-mono text-[13px] text-gray-500">
+            This action is permanent and cannot be undone.
+          </p>
+        </div>
+
+        <!-- Error -->
+        @if (errorMessage()) {
+          <p class="mt-4 rounded-sm bg-red-50 p-3 text-center text-xs text-red-500">
+            {{ errorMessage() }}
+          </p>
+        }
+
+      </div>
+
+      <!-- Footer / Buttons Background -->
+      <div class="border-t border-gray-200 bg-[#fafafa] px-8 py-5 sm:px-12">
+        <div class="grid grid-cols-2 gap-2">
+
+          <!-- Cancel -->
+          <button
+            type="button"
+            (click)="close()"
+            [disabled]="isLoading()"
+            class="h-[43px] cursor-pointer rounded-sm bg-[#e5e5e9] text-sm font-medium text-gray-800 transition hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          <!-- Delete -->
+          <button
+            type="button"
+            (click)="deleteAccount()"
+            [disabled]="isLoading()"
+            class="flex h-[43px] cursor-pointer items-center justify-center rounded-sm bg-[#dc2626] text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            @if (isLoading()) {
+              <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+              Deleting...
+            } @else {
+              Yes, delete
+            }
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

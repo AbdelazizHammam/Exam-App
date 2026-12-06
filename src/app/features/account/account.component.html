@@ -1,0 +1,100 @@
+<div class="h-screen overflow-hidden bg-[#f5f8fd] text-slate-700">
+  <div class="flex h-full">
+    <!-- Main Sidebar -->
+    <div class="hidden w-64 shrink-0 md:block">
+      <app-side-bar />
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <!-- Header -->
+      <header class="h-10 shrink-0 bg-white px-4">
+        <div class="flex h-full items-center text-sm text-slate-400">Account</div>
+      </header>
+
+      <!-- Page Content -->
+      <section class="min-h-0 flex-1 overflow-hidden p-3 md:p-5">
+        <!-- Page Title -->
+        <div class="mb-4 flex h-[50px] items-center gap-2">
+          <button
+            type="button"
+            (click)="goBack()"
+            class="flex h-[50px] w-[30px] shrink-0 items-center justify-center border border-blue-500 bg-white text-blue-500 transition hover:bg-blue-50"
+          >
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+
+          <div
+            class="flex h-[50px] flex-1 items-center gap-3 bg-blue-600 px-4 text-white shadow-sm"
+          >
+            <i class="fa-regular fa-user text-lg"></i>
+            <h2 class="text-base font-semibold">Account Settings</h2>
+          </div>
+        </div>
+
+        <!-- Settings Layout -->
+        <div class="flex h-[calc(100%-66px)] min-h-0 gap-4 overflow-hidden">
+          <!-- Inner Sidebar -->
+          <aside
+            class="flex w-[20%] shrink-0 flex-col rounded-sm border border-slate-100 bg-white p-3"
+          >
+            <div class="space-y-2">
+              <!-- Profile -->
+              <button
+                type="button"
+                (click)="activeTab.set('profile')"
+                [class.bg-[#edf4fd]]="activeTab() === 'profile'"
+                [class.text-blue-500]="activeTab() === 'profile'"
+                [class.text-slate-400]="activeTab() !== 'profile'"
+                class="flex h-9 w-full cursor-pointer items-center gap-2 rounded-sm px-3 text-left text-xs transition hover:bg-slate-50 hover:text-blue-500"
+              >
+                <i class="fa-regular text-[1rem] fa-circle-user"></i>
+                <span class="text-lg">Profile</span>
+              </button>
+
+              <!-- Change Password -->
+              <button
+                type="button"
+                (click)="activeTab.set('password')"
+                [class.bg-[#edf4fd]]="activeTab() === 'password'"
+                [class.text-blue-500]="activeTab() === 'password'"
+                [class.text-slate-400]="activeTab() !== 'password'"
+                class="flex h-9 w-full cursor-pointer items-center gap-2 rounded-sm px-3 text-left text-xs transition hover:bg-slate-50 hover:text-blue-500"
+              >
+                <i class="fa-solid text-[1rem] fa-lock"></i>
+                <span class="text-lg">Change Password</span>
+              </button>
+            </div>
+
+            <!-- Logout -->
+            <div class="mt-auto">
+              <button
+                (click)="logout()"
+                type="button"
+                class="flex h-9 w-full cursor-pointer items-center gap-2 rounded-sm bg-[#fff1f1] px-3 text-xs text-red-400 transition hover:bg-red-50"
+              >
+                <i class="fa-solid text-[1rem] fa-arrow-right-from-bracket"></i>
+                <span class="text-lg">Logout</span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Content Card -->
+          <section
+            class="min-w-0 flex-1 overflow-y-auto rounded-sm border border-slate-100 bg-white p-4 md:p-5"
+          >
+            <!-- PROFILE -->
+            @if (activeTab() === 'profile') {
+              <app-profile-info />
+            }
+
+            <!-- CHANGE PASSWORD -->
+            @if (activeTab() === 'password') {
+              <app-change-password />
+            }
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

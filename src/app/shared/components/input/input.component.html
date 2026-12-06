@@ -12,12 +12,18 @@
     placeholder=""
     class="main-input"
   />
-  @if (idInput === 'password' || idInput === 'rePassword' || idInput === 'newPassword') {
+  @if (
+    idInput === 'password' ||
+    idInput === 'rePassword' ||
+    idInput === 'newPassword' ||
+    idInput === 'currentPassword' ||
+    idInput === 'confirmPassword'
+  ) {
     <span (click)="flag = !flag" class="absolute inset-e-4 translate-y-1/2 cursor-pointer">
       @if (flag) {
-        <i class="fas fa-eye"></i>
-      } @else {
         <i class="fas fa-eye-slash"></i>
+      } @else {
+        <i class="fas fa-eye"></i>
       }
     </span>
   }
