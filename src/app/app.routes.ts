@@ -51,6 +51,12 @@ export const routes: Routes = [
         title: 'Dashboard-Page',
       },
       {
+        path: 'account',
+        loadComponent: () =>
+          import('./features/account/account.component').then((c) => c.AccountComponent),
+        title: 'Account-Page',
+      },
+      {
         path: 'diploma/:id',
         loadComponent: () =>
           import('./features/diploma/diploma.component').then((c) => c.DiplomaComponent),

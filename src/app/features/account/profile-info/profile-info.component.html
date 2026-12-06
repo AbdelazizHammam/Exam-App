@@ -1,0 +1,116 @@
+<form [formGroup]="accountForm" (ngSubmit)="saveChanges()" class="w-full space-y-2">
+  <!-- First Name & Last Name -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="mb-4">
+      <app-input
+        [control]="accountForm.get('firstName')"
+        [typeInput]="'text'"
+        [idInput]="'firstName'"
+        [labelInput]="'First Name'"
+      />
+    </div>
+
+    <div class="mb-2">
+      <app-input
+        [control]="accountForm.get('lastName')"
+        [typeInput]="'text'"
+        [idInput]="'lastName'"
+        [labelInput]="'Last Name'"
+      />
+    </div>
+  </div>
+
+  <!-- Username -->
+  <div class="mb-2">
+    <label for="username" class="mb-1.5 block text-sm font-medium text-slate-700"> Username </label>
+
+    <input
+      id="username"
+      type="text"
+      [value]="accName()"
+      readonly
+      class="h-10 w-full cursor-not-allowed rounded-sm border border-slate-200 bg-gray-100 px-3 text-sm text-slate-500 outline-none"
+    />
+  </div>
+
+  <!-- Email -->
+  <div class="relative mb-2">
+    <app-input
+      [control]="accountForm.get('email')"
+      [typeInput]="'email'"
+      [idInput]="'email'"
+      [labelInput]="'Email'"
+    />
+
+    <button
+      type="button"
+      (click)="changeEmail()"
+      class="absolute right-2 top-0 z-10 cursor-pointer rounded px-2 py-1 text-sm text-blue-600 transition hover:text-blue-800"
+    >
+      <i class="fa-solid fa-pen underline"></i>
+      Change
+    </button>
+  </div>
+
+  <!-- Phone -->
+  <div class="mb-2">
+    <app-input
+      [control]="accountForm.get('phone')"
+      [typeInput]="'tel'"
+      [idInput]="'phone'"
+      [labelInput]="'Phone'"
+    />
+  </div>
+
+  <!-- Success -->
+  @if (successMessage()) {
+    <div class="rounded-sm border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+      <i class="fa-solid fa-circle-check mr-2"></i>
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="rounded-sm border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+      <i class="fa-solid fa-circle-exclamation mr-2"></i>
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Actions -->
+  <div class="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+    <button
+      type="button"
+      (click)="openDeleteAccount()"
+      class="h-10 cursor-pointer rounded-sm bg-[#fff1f1] text-sm text-red-500 transition hover:bg-red-100"
+    >
+      Delete My Account
+    </button>
+
+    <button
+      type="submit"
+      [disabled]="isSaving()"
+      class="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-sm bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      @if (isSaving()) {
+        <i class="fa-solid fa-spinner animate-spin"></i>
+        Saving...
+      } @else {
+        Save Changes
+      }
+    </button>
+  </div>
+</form>
+<!-- Change Email Modal -->
+<app-modal
+  [isOpen]="changeEmailOpen()"
+  (closed)="closeChangeEmail()"
+  (verifyRequested)="onVerifyEmailOtp($event)"
+/>
+<!-- delete modal -->
+<app-delete-account-modal
+  [isOpen]="deleteAccountOpen()"
+  (closed)="closeDeleteAccount()"
+  (deleted)="onAccountDeleted()"
+/>
