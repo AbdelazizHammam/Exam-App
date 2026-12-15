@@ -1,0 +1,292 @@
+
+<div class="min-h-full bg-[#f3f4f6] font-mono">
+
+  @if (state().loading) {
+    <div class="m-4 animate-pulse rounded-sm border border-slate-200 bg-white p-5">
+      <div class="h-4 w-48 rounded bg-slate-200"></div>
+      <div class="mt-8 h-48 w-48 rounded bg-slate-200"></div>
+      <div class="mt-5 h-3 w-40 rounded bg-slate-200"></div>
+      <div class="mt-3 h-3 w-full rounded bg-slate-100"></div>
+    </div>
+
+  } @else if (state().error || !state().diploma) {
+    <div class="m-4 bg-white p-10 text-center">
+      <i class="fa-solid fa-folder-open text-3xl text-slate-300"></i>
+
+      <p class="mt-3 text-sm text-slate-500">
+        Diploma not found
+      </p>
+
+      <a
+        routerLink="/admin/diplomas"
+        class="mt-4 inline-block text-xs text-blue-600 hover:underline"
+      >
+        Back to Diplomas
+      </a>
+    </div>
+
+  } @else {
+    @let diploma = state().diploma!;
+
+    <!-- Breadcrumb -->
+    <div class="border-b border-slate-200 bg-white px-4 py-2 text-[10px] text-slate-400">
+      <a routerLink="/admin/diplomas" class="hover:text-blue-600">
+        Diplomas
+      </a>
+
+      <span class="mx-1">/</span>
+
+      <span class="text-blue-600">
+        {{ diploma.title }}
+      </span>
+    </div>
+
+    <!-- Header -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3"
+    >
+      <h1 class="text-sm font-semibold text-slate-800">
+        {{ diploma.title }}
+      </h1>
+
+      <div class="flex items-center gap-2">
+
+        <!-- Immutable -->
+        <button
+          type="button"
+          (click)="toggleImmutable()"
+          [disabled]="immutableLoading()"
+          class="flex cursor-pointer items-center gap-2 rounded-sm bg-slate-200 px-3 py-2 text-[10px] font-medium text-slate-700 hover:bg-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <i
+            class="fa-solid"
+            [class.fa-lock]="diploma.immutable"
+            [class.fa-lock-open]="!diploma.immutable"
+          ></i>
+
+          {{
+            immutableLoading()
+              ? 'Saving...'
+              : diploma.immutable
+                ? 'Make Mutable'
+                : 'Make Immutable'
+          }}
+        </button>
+
+        <!-- Edit -->
+        <button
+          type="button"
+          (click)="openEdit()"
+          [disabled]="diploma.immutable || editLoading()"
+          class="flex cursor-pointer items-center gap-2 rounded-sm bg-blue-600 px-3 py-2 text-[10px] font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <i class="fa-solid fa-pen"></i>
+          Edit
+        </button>
+
+        <!-- Delete -->
+        <button
+          type="button"
+          (click)="deleteDiploma()"
+          [disabled]="diploma.immutable || deleteLoading()"
+          class="flex cursor-pointer items-center gap-2 rounded-sm bg-red-600 px-3 py-2 text-[10px] font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <i class="fa-solid fa-trash"></i>
+          Delete
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Action Error -->
+    @if (actionError() && !editMode()) {
+      <div class="mx-4 mt-4 border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-600">
+        {{ actionError() }}
+      </div>
+    }
+
+    <!-- Edit Form -->
+    @if (editMode()) {
+      <div class="mx-4 mt-4 border border-slate-200 bg-white p-5">
+
+        <div class="mb-5 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-800">
+            Edit Diploma
+          </h2>
+
+          <button
+            type="button"
+            (click)="cancelEdit()"
+            class="cursor-pointer text-slate-400 hover:text-slate-700"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form
+          [formGroup]="editForm"
+          (ngSubmit)="saveDiploma()"
+        >
+
+          <!-- Title -->
+          <div class="mb-4">
+            <label
+              for="diplomaTitle"
+              class="mb-2 block text-xs font-medium text-slate-500"
+            >
+              Title
+            </label>
+
+            <input
+              id="diplomaTitle"
+              type="text"
+              formControlName="title"
+              placeholder="Enter diploma title"
+              class="w-full rounded-sm border border-slate-200 px-3 py-2 text-xs outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
+            />
+
+            @if (
+              editForm.controls.title.touched &&
+              editForm.controls.title.invalid
+            ) {
+              <p class="mt-1 text-[10px] text-red-500">
+                Title is required
+              </p>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            <label
+              for="diplomaDescription"
+              class="mb-2 block text-xs font-medium text-slate-500"
+            >
+              Description
+            </label>
+
+            <textarea
+              id="diplomaDescription"
+              formControlName="description"
+              rows="5"
+              placeholder="Enter diploma description"
+              class="w-full resize-y rounded-sm border border-slate-200 px-3 py-2 text-xs leading-5 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
+            ></textarea>
+
+            @if (
+              editForm.controls.description.touched &&
+              editForm.controls.description.invalid
+            ) {
+              <p class="mt-1 text-[10px] text-red-500">
+                Description is required
+              </p>
+            }
+          </div>
+
+          <!-- Image -->
+          <div class="mb-5">
+            <label
+              for="diplomaImage"
+              class="mb-2 block text-xs font-medium text-slate-500"
+            >
+              Image URL
+            </label>
+
+            <input
+              id="diplomaImage"
+              type="url"
+              formControlName="image"
+              placeholder="https://example.com/image.jpg"
+              class="w-full rounded-sm border border-slate-200 px-3 py-2 text-xs outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
+            />
+          </div>
+
+          <!-- Error -->
+          @if (actionError()) {
+            <div class="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+              {{ actionError() }}
+            </div>
+          }
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center gap-2">
+
+            <button
+              type="submit"
+              [disabled]="editLoading() || editForm.invalid"
+              class="flex cursor-pointer items-center gap-2 rounded-sm bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <i
+                class="fa-solid"
+                [class.fa-spinner]="editLoading()"
+                [class.fa-spin]="editLoading()"
+                [class.fa-floppy-disk]="!editLoading()"
+              ></i>
+
+              {{ editLoading() ? 'Saving...' : 'Save Changes' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="cancelEdit()"
+              [disabled]="editLoading()"
+              class="cursor-pointer rounded-sm bg-slate-100 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+          </div>
+
+        </form>
+      </div>
+    }
+
+    <!-- Diploma Details -->
+    <div class="p-4">
+
+      <div class="border border-slate-200 bg-white p-4">
+
+        <!-- Image -->
+        <div class="mb-4">
+          <p class="mb-2 text-[10px] text-slate-400">
+            Image
+          </p>
+
+          @if (diploma.image) {
+            <img
+              [src]="diploma.image"
+              [alt]="diploma.title"
+              class="h-60 w-60 rounded-sm border border-slate-100 object-cover"
+            />
+          } @else {
+            <div class="flex h-48 w-48 items-center justify-center bg-slate-100 text-slate-400">
+              <i class="fa-solid fa-graduation-cap text-4xl"></i>
+            </div>
+          }
+        </div>
+
+        <!-- Title -->
+        <div class="mb-4">
+          <p class="mb-1 text-[10px] text-slate-400">
+            Title
+          </p>
+
+          <p class="text-xs text-slate-800">
+            {{ diploma.title }}
+          </p>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <p class="mb-1 text-[10px] text-slate-400">
+            Description
+          </p>
+
+          <p class="max-w-5xl whitespace-pre-line break-words text-xs leading-5 text-slate-700">
+            {{ diploma.description }}
+          </p>
+        </div>
+
+      </div>
+    </div>
+  }
+</div>
