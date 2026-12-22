@@ -1,15 +1,21 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './core/auth/login/login.component';
+
 import { AuthLayoutComponent } from './core/layouts/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from './core/layouts/main-layout/main-layout.component';
+
 import { authGuard } from './core/guards/auth-guard';
 import { isLoggedGuard } from './core/guards/is-logged-guard';
+
 import { NotfoundComponent } from './features/notfound/notfound.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
 
-  // Auth-layout
+  // Auth Layout
   {
     path: '',
     component: AuthLayoutComponent,
@@ -19,13 +25,13 @@ export const routes: Routes = [
         path: 'login',
         loadComponent: () =>
           import('./core/auth/login/login.component').then((c) => c.LoginComponent),
-        title: 'Login-Page',
+        title: 'Login Page',
       },
       {
         path: 'register',
         loadComponent: () =>
           import('./core/auth/register/register.component').then((c) => c.RegisterComponent),
-        title: 'Register-Page',
+        title: 'Register Page',
       },
       {
         path: 'forgot',
@@ -33,12 +39,12 @@ export const routes: Routes = [
           import('./core/auth/forgot-password/forgot-password.component').then(
             (c) => c.ForgotPasswordComponent,
           ),
-        title: 'Forgot-Page',
+        title: 'Forgot Password',
       },
     ],
   },
 
-  //main-layout
+  // Main Layout
   {
     path: '',
     component: MainLayoutComponent,
@@ -48,24 +54,105 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/dashboard.component').then((c) => c.DashboardComponent),
-        title: 'Dashboard-Page',
+        title: 'Dashboard',
       },
       {
         path: 'account',
         loadComponent: () =>
           import('./features/account/account.component').then((c) => c.AccountComponent),
-        title: 'Account-Page',
+        title: 'Account',
       },
       {
         path: 'diploma/:id',
         loadComponent: () =>
           import('./features/diploma/diploma.component').then((c) => c.DiplomaComponent),
+        title: 'Diploma',
       },
       {
         path: 'exam/:diplomaId/:examId',
         loadComponent: () => import('./features/exam/exam.component').then((c) => c.ExamComponent),
+        title: 'Exam',
       },
     ],
   },
-  { path: '**', component: NotfoundComponent, title: 'Notfound-Page' },
+
+  // Admin Layout
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./core/layouts/admin-layout/admin-layout.component').then(
+        (c) => c.AdminLayoutComponent,
+      ),
+    children: [
+      {
+        path: '',
+        redirectTo: 'admin',
+        pathMatch: 'full',
+      },
+      {
+        path: 'admin',
+        loadComponent: () =>
+          import('./features/admin-dashboard/admin-dashboard.component').then(
+            (c) => c.AdminDashboardComponent,
+          ),
+        title: 'Admin Diplomas',
+      },
+      {
+        path: 'diploma-view/:id',
+        loadComponent: () =>
+          import('./features/diploma-view/diploma-view.component').then(
+            (c) => c.DiplomaViewComponent,
+          ),
+        title: 'Diploma View',
+      },
+      {
+        path: 'new-diploma',
+        loadComponent: () =>
+          import('./features/new-diploma/new-diploma.component').then((c) => c.NewDiplomaComponent),
+        title: 'New Diploma',
+      },
+      {
+        path: 'exam-dashboard',
+        loadComponent: () =>
+          import('./features/exam-dashboard/exam-dashboard.component').then(
+            (c) => c.ExamDashboardComponent,
+          ),
+        title: 'Exam Dashboard',
+      },
+      {
+        path: 'new-exam',
+        loadComponent: () =>
+          import('./features/new-exam/new-exam.component').then((c) => c.NewExamComponent),
+        title: 'New Exam',
+      },
+      {
+        path: 'exam-details/:id',
+        loadComponent: () =>
+          import('./features/exam-view/exam-view.component').then((c) => c.ExamViewComponent),
+        title: 'Exam Details',
+      },
+      {
+        path: 'exam-edit/:id',
+        loadComponent: () =>
+          import('./features/exam-edit/exam-edit.component').then((c) => c.ExamEditComponent),
+        title: 'Edit Exam',
+      },
+      {
+        path: 'new-question/:examId',
+        loadComponent: () =>
+          import('./features/new-question/new-question.component').then(
+            (c) => c.NewQuestionComponent,
+          ),
+        title: 'New Question',
+      },
+    ],
+  },
+
+  // Not Found
+  {
+    path: '**',
+    component: NotfoundComponent,
+    title: 'Not Found',
+  },
 ];

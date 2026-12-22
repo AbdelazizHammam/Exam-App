@@ -6,12 +6,10 @@ export const authGuard: CanActivateFn = (route, state) => {
   const id = inject(PLATFORM_ID);
   const router = inject(Router);
 
-  if (isPlatformBrowser(id)) {
-    const token = localStorage.getItem('token');
-    if (token) {
-      return true;
-    }
+  // السيرفر: سيبه يعدي، المتصفح هيتحقق من الـ token
+  if (!isPlatformBrowser(id)) {
+    return true;
   }
 
-  return router.createUrlTree(['/login']);
+  return localStorage.getItem('token') ? true : router.createUrlTree(['/login']);
 };

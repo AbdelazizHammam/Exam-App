@@ -6,12 +6,10 @@ export const isLoggedGuard: CanActivateFn = (route, state) => {
   const id = inject(PLATFORM_ID);
   const router = inject(Router);
 
-  if (isPlatformBrowser(id)) {
-    const token = localStorage.getItem('token');
-    if (token) {
-      return router.createUrlTree(['/dashboard']);
-    }
+  // السيرفر: سيبه يعدي، المتصفح هيتحقق من الـ token
+  if (!isPlatformBrowser(id)) {
+    return true;
   }
 
-  return true;
+  return localStorage.getItem('token') ? router.createUrlTree(['/dashboard']) : true;
 };

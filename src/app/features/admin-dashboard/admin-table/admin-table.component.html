@@ -1,12 +1,11 @@
+
 <section class="w-full overflow-visible border border-slate-200 bg-white">
   <!-- Table Header -->
   <div
     class="grid grid-cols-[48px_minmax(105px,0.85fr)_minmax(140px,2fr)_32px] items-center gap-2 bg-[#2463eb] px-2.5 py-2 text-[9px] font-medium text-white sm:grid-cols-[55px_minmax(125px,0.85fr)_minmax(180px,2fr)_35px] sm:px-3"
   >
     <span>Image</span>
-
     <span>Title</span>
-
     <span>Description</span>
 
     <!-- Sort Dropdown -->
@@ -24,44 +23,36 @@
         <div
           class="absolute right-0 top-full z-50 mt-2 w-52 border border-slate-200 bg-white py-1 text-slate-800 shadow-lg"
         >
-          <!-- Title Descending -->
           <button
             (click)="changeSort('title-desc')"
             class="flex w-full items-center gap-3 px-3 py-3 text-left text-xs hover:bg-slate-50"
           >
             <i class="fa-solid fa-arrow-down-a-z text-slate-500"></i>
-
-            <span> Title <span class="text-[10px] text-slate-400">(descending)</span> </span>
+            <span>Title <span class="text-[10px] text-slate-400">(descending)</span></span>
           </button>
 
-          <!-- Title Ascending -->
           <button
             (click)="changeSort('title-asc')"
             class="flex w-full items-center gap-3 px-3 py-3 text-left text-xs hover:bg-slate-50"
           >
             <i class="fa-solid fa-arrow-up-a-z text-slate-500"></i>
-
-            <span> Title <span class="text-[10px] text-slate-400">(ascending)</span> </span>
+            <span>Title <span class="text-[10px] text-slate-400">(ascending)</span></span>
           </button>
 
-          <!-- Newest Descending -->
           <button
             (click)="changeSort('newest-desc')"
             class="flex w-full items-center gap-3 px-3 py-3 text-left text-xs hover:bg-slate-50"
           >
             <i class="fa-regular fa-calendar-minus text-slate-500"></i>
-
-            <span> Newest <span class="text-[10px] text-slate-400">(descending)</span> </span>
+            <span>Newest <span class="text-[10px] text-slate-400">(descending)</span></span>
           </button>
 
-          <!-- Newest Ascending -->
           <button
             (click)="changeSort('newest-asc')"
             class="flex w-full items-center gap-3 px-3 py-3 text-left text-xs hover:bg-slate-50"
           >
             <i class="fa-regular fa-calendar-plus text-slate-500"></i>
-
-            <span> Newest <span class="text-[10px] text-slate-400">(ascending)</span> </span>
+            <span>Newest <span class="text-[10px] text-slate-400">(ascending)</span></span>
           </button>
         </div>
       }
@@ -91,13 +82,29 @@
         }
       </div>
 
-      <!-- Title -->
+      <!-- Title with Tooltip -->
       <div class="min-w-0">
-        <p
-          class="line-clamp-2 break-words text-[9px] font-normal leading-4 text-slate-800 sm:text-[10px]"
-        >
-          {{ diploma.title }}
-        </p>
+        <div class="group relative w-fit max-w-full">
+          <p
+            class="line-clamp-2 break-words text-[9px] font-normal leading-4 text-slate-800 sm:text-[10px]"
+          >
+            {{ diploma.title }}
+          </p>
+
+          <div
+            class="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 opacity-0 transition-opacity duration-200 delay-500 group-hover:visible group-hover:opacity-100"
+          >
+            <div
+              class="whitespace-nowrap bg-[#1e293b] px-2.5 py-2 text-[10px] font-medium text-white shadow-lg"
+            >
+              {{ diploma.title }}
+            </div>
+
+            <div
+              class="mx-auto h-0 w-0 border-x-[8px] border-t-[8px] border-x-transparent border-t-[#1e293b]"
+            ></div>
+          </div>
+        </div>
 
         @if (diploma.immutable) {
           <span
@@ -108,12 +115,28 @@
         }
       </div>
 
-      <!-- Description -->
-      <p
-        class="line-clamp-4 min-w-0 break-words text-[9px] leading-[13px] text-slate-500 sm:text-[10px] sm:leading-[14px]"
-      >
-        {{ diploma.description }}
-      </p>
+      <!-- Description with Tooltip -->
+      <div class="group relative min-w-0">
+        <p
+          class="line-clamp-4 min-w-0 break-words text-[9px] leading-[13px] text-slate-500 sm:text-[10px] sm:leading-[14px]"
+        >
+          {{ diploma.description }}
+        </p>
+
+        <div
+          class="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 opacity-0 transition-opacity duration-200 delay-500 group-hover:visible group-hover:opacity-100"
+        >
+          <div
+            class="max-w-[280px] bg-[#1e293b] px-2.5 py-2 text-[10px] font-medium leading-4 text-white shadow-lg"
+          >
+            {{ diploma.description }}
+          </div>
+
+          <div
+            class="mx-auto h-0 w-0 border-x-[8px] border-t-[8px] border-x-transparent border-t-[#1e293b]"
+          ></div>
+        </div>
+      </div>
 
       <!-- Actions -->
       <div class="relative flex items-center justify-center">
@@ -159,7 +182,6 @@
   } @empty {
     <div class="p-10 text-center">
       <i class="fa-solid fa-folder-open text-3xl text-slate-300"></i>
-
       <p class="mt-3 text-xs text-slate-500">No diplomas found</p>
     </div>
   }
