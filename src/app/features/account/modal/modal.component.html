@@ -1,0 +1,166 @@
+
+@if (isOpen()) {
+  <div
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+    (click)="close()"
+  >
+
+    <div
+      class="relative w-full max-w-[500px] bg-white p-4 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- Close Button -->
+      <button
+        type="button"
+        (click)="close()"
+        class="absolute right-3 top-2 z-10 cursor-pointer text-xl text-gray-400 transition hover:text-gray-700"
+      >
+        &times;
+      </button>
+
+      <div class="px-6 pb-5 pt-7">
+
+        <!-- Progress -->
+        <div class="mb-4 flex items-center px-1">
+
+          <span
+            class="h-2 w-2 rotate-45"
+            [class.bg-blue-600]="step() === 'email' || step() === 'otp'"
+            [class.bg-gray-300]="step() !== 'email' && step() !== 'otp'"
+          ></span>
+
+          <div
+            class="h-px flex-1"
+            [class.bg-blue-500]="step() === 'otp'"
+            [class.bg-gray-300]="step() === 'email'"
+          ></div>
+
+          <span
+            class="h-2 w-2 rotate-45"
+            [class.bg-blue-600]="step() === 'otp'"
+            [class.bg-gray-300]="step() === 'email'"
+          ></span>
+
+        </div>
+
+        <!-- Title -->
+        <h2 class="mb-4 text-xl font-bold text-gray-800">
+          Change Email
+        </h2>
+
+        <!-- Email Step -->
+        @if (step() === 'email') {
+
+          <h3 class="mb-2 text-base font-semibold text-blue-600">
+            Enter New Email
+          </h3>
+
+          <p class="mb-4 text-xs text-gray-500">
+            Please enter your new email address.
+          </p>
+
+          <label
+            for="newEmail"
+            class="mb-1.5 block text-sm font-medium text-slate-700"
+          >
+            New Email
+          </label>
+
+          <input
+            id="newEmail"
+            type="email"
+            [value]="newEmail()"
+            (input)="newEmail.set($any($event.target).value)"
+            placeholder="Enter your new email"
+            class="h-11 w-full rounded-sm border border-slate-200 px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+
+          @if (errorMessage()) {
+            <p class="mt-2 text-xs text-red-500">
+              {{ errorMessage() }}
+            </p>
+          }
+
+          <button
+            type="button"
+            (click)="onNext()"
+            [disabled]="isLoading()"
+            class="mt-6 flex h-10 w-full cursor-pointer items-center justify-center bg-blue-600 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            @if (isLoading()) {
+              <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+              Sending...
+            } @else {
+              Next
+            }
+          </button>
+
+        }
+
+        <!-- OTP Step -->
+        @if (step() === 'otp') {
+
+          <h3 class="mb-1 text-base font-semibold text-blue-600">
+            Verify OTP
+          </h3>
+
+          <p class="text-xs leading-relaxed text-gray-500">
+            Please enter the 6-digit code we have sent to:
+          </p>
+
+          <p class="mt-2 break-all text-sm font-medium text-blue-600">
+            {{ newEmail() }}
+          </p>
+
+          <!-- OTP Inputs -->
+          <div class="flex justify-center gap-3 py-8">
+
+            @for (index of [0, 1, 2, 3, 4, 5]; track index) {
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                [value]="otp()[index]"
+                (input)="setOtpDigit($event, index)"
+                (keydown)="onOtpKeydown($event, index)"
+                class="h-12 w-11 rounded-sm border border-slate-300 text-center text-lg font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            }
+
+          </div>
+
+          @if (errorMessage()) {
+            <p class="mb-3 text-center text-xs text-red-500">
+              {{ errorMessage() }}
+            </p>
+          }
+
+          <button
+            type="button"
+            (click)="verifyCode()"
+            [disabled]="isLoading() || otp().join('').length !== 6"
+            class="flex h-10 w-full cursor-pointer items-center justify-center bg-blue-600 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            @if (isLoading()) {
+              <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+              Verifying...
+            } @else {
+              Verify Code
+            }
+          </button>
+
+          <button
+            type="button"
+            (click)="editEmail()"
+            class="mt-4 w-full cursor-pointer text-center text-xs text-blue-600 hover:underline"
+          >
+            Change Email
+          </button>
+
+        }
+
+      </div>
+    </div>
+  </div>
+}

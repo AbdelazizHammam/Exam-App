@@ -1,0 +1,89 @@
+<div class="min-h-full bg-[#f8fafc] p-3 md:p-4">
+  <div class="-mx-3 -mt-3 mb-4 bg-white px-3 py-3 md:-mx-4 md:-mt-4 md:px-4">
+    <p class="mb-3 border-b border-slate-200  pb-2 text-[10px] text-slate-400">Exams</p>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 text-[10px]">
+        <p class="mr-1 text-slate-700">{{ firstItem }} - {{ lastItem }} of {{ totalExams() }}</p>
+        <button (click)="changePage(currentPage() - 1)" [disabled]="currentPage() === 1"
+          class="h-7 w-7 border border-slate-200 bg-slate-100 disabled:opacity-40" aria-label="Previous page">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <span class="flex h-7 items-center border border-slate-200 px-3 text-slate-500">
+          Page {{ currentPage() }} of {{ totalPages() }}
+        </span>
+        <button (click)="changePage(currentPage() + 1)" [disabled]="currentPage() === totalPages()"
+          class="h-7 w-7 border border-slate-200 bg-slate-100 disabled:opacity-40" aria-label="Next page">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <button routerLink="/new-exam"
+        class="rounded-sm bg-emerald-500 px-3 py-2 text-[10px] font-medium text-white hover:bg-emerald-600">
+        <i class="fa-solid fa-plus mr-1"></i> Create New Exam
+      </button>
+    </div>
+  </div>
+
+  <section class="mb-4 border border-slate-200 bg-white">
+    <div class="flex h-7 items-center justify-between bg-[#2463eb] px-2.5 text-[10px] text-white">
+      <h2 class="font-medium"><i class="fa-solid fa-sliders mr-1"></i> Search & Filters</h2>
+      <button (click)="filtersVisible.set(!filtersVisible())">
+        {{ filtersVisible() ? '✕ Hide' : 'Show' }}
+      </button>
+    </div>
+
+    @if (filtersVisible()) {
+      <div class="space-y-2.5 p-3 text-[10px] text-slate-600">
+        <input [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+          (keyup.enter)="applyFilters()" placeholder="Search by title"
+          class="h-8 w-full rounded-sm border border-slate-200 px-2.5 outline-none focus:border-blue-400" />
+
+        <div class="grid gap-2  sm:grid-cols-2 lg:max-w-[640px]">
+          <select [ngModel]="diplomaFilter()" (ngModelChange)="diplomaFilter.set($event)"
+            class="h-9 rounded-sm text-sm border border-slate-200 bg-white px-2.5">
+            <option value="">Diploma</option>
+            @for (diploma of diplomas(); track diploma.id) {
+              <option [value]="diploma.id">{{ diploma.title }}</option>
+            }
+          </select>
+
+          <select [ngModel]="immutabilityFilter()" (ngModelChange)="immutabilityFilter.set($event)"
+            class="h-9 rounded-sm border border-slate-200 bg-white text-sm px-2.5">
+            <option value="">Immutability</option>
+            <option value="true">Immutable</option>
+            <option value="false">Mutable</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button (click)="clearFilters()" class="px-3 py-1.5">Clear</button>
+          <button (click)="applyFilters()" class="rounded-sm bg-slate-100 px-4 py-1.5 font-medium hover:bg-slate-200">
+            Apply
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (error()) {
+    <div class="mb-3 border border-red-200 bg-red-50 p-4 text-xs text-red-600">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="space-y-2 bg-white p-3">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="h-14 animate-pulse rounded-sm bg-slate-100"></div>
+      }
+    </div>
+  } @else {
+    <app-exam-table
+      [exams]="visibleExams()"
+      [diplomas]="diplomas()"
+      [openedMenuId]="openedMenuId()"
+      (menuToggle)="toggleMenu($event)"
+      (menuClose)="closeMenu()"
+      (examDelete)="deleteExam($event)"
+    />
+  }
+</div>

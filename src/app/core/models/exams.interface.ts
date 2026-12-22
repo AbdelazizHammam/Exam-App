@@ -28,3 +28,25 @@ export interface ExamsResponse {
     };
   };
 }
+export interface CreateExamPayload {
+  title: string;
+  description: string;
+  image: string;
+  duration: number;
+  diplomaId: string;
+}
+
+export interface UpdateExamResponse {
+  exam: Exam;
+}
+export interface ExamDetails {
+  id: string;
+  title: string;
+  description?: string;
+  image?: string;
+  duration?: number;
+  questionsCount?: number;
+  immutable?: boolean;
+  diplomaId?: string;
+  diploma?: { id: string; title: string };
+}

@@ -17,3 +17,8 @@ export interface DiplomasResponse {
     metadata: { page: number; limit: number; total: number; totalPages: number };
   };
 }
+ export interface DiplomaDetailsResponse {
+   status: boolean;
+   code: number;
+   payload: { diploma: Diploma };
+ }

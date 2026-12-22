@@ -1,0 +1,58 @@
+<div class="min-h-full bg-[#f8fafc]">
+  <header class="bg-white px-3 py-2">
+    <p class="border-b border-slate-200 pb-2 text-[10px] text-slate-400">
+      <a routerLink="/exam-dashboard">Exams</a> /
+      <a [routerLink]="['/exam-details', examId]">Exam</a> /
+      <span class="text-blue-600">New Question</span>
+    </p>
+
+    <div class="flex items-center justify-between gap-3 pt-2 text-[10px]">
+      <h1 class="text-xs font-semibold text-slate-800">New Question</h1>
+      <div class="flex gap-2">
+        <a [routerLink]="['/exam-details', examId]" class="rounded-sm bg-slate-200 px-4 py-2 text-slate-700">
+          <i class="fa-solid fa-xmark mr-1"></i> Cancel
+        </a>
+        <button (click)="save()" [disabled]="saving()"
+          class="rounded-sm bg-emerald-500 px-4 py-2 text-white disabled:opacity-40">
+          <i class="fa-regular fa-floppy-disk mr-1"></i> {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="space-y-3 p-3 text-[10px] text-slate-700">
+    @if (error()) {
+      <div class="border border-red-200 bg-red-50 p-3 text-red-600">{{ error() }}</div>
+    }
+
+    <section class="bg-white">
+      <h2 class="bg-[#2463eb] px-2.5 py-2 font-medium text-white">Question Information</h2>
+      <label class="block p-2.5">
+        <span class="mb-1 block font-medium">Question</span>
+        <input [value]="text()" (input)="text.set($any($event.target).value)"
+          class="h-8 w-full border border-slate-200 px-2 outline-none focus:border-blue-400" />
+      </label>
+    </section>
+
+    <section class="bg-white">
+      <div class="flex items-center justify-between bg-[#2463eb] px-2.5 py-2 text-white">
+        <h2 class="font-medium">Answers</h2>
+        <button (click)="addAnswer()"><i class="fa-solid fa-plus mr-1"></i> Add Answer</button>
+      </div>
+
+      @for (answer of answers(); track $index) {
+        <div class="flex items-center gap-2 border-b border-slate-100 px-2.5 py-2">
+          <input type="radio" name="correct" [checked]="answer.isCorrect" (change)="setCorrect($index)"
+            aria-label="Correct answer" />
+          <input [value]="answer.text" (input)="setAnswerText($index, $any($event.target).value)"
+            placeholder="Answer text"
+            class="h-8 min-w-0 flex-1 border border-slate-200 px-2 outline-none focus:border-blue-400" />
+          <button (click)="removeAnswer($index)" [disabled]="answers().length <= 2"
+            class="text-red-600 disabled:opacity-30" aria-label="Remove answer">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      }
+    </section>
+  </div>
+</div>

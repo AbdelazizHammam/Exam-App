@@ -1,0 +1,112 @@
+<div class="min-h-full bg-[#f2f3f5] p-3 md:p-4">
+  <!-- Breadcrumb + Actions -->
+  <div class="bg-white -mx-3 -mt-3 px-3 pt-3 pb-3 mb-4 md:-mx-4 md:-mt-4 md:px-4 md:pt-4">
+    <header class="-mx-3 mb-3 border-b border-slate-200 px-3 pb-2 md:-mx-4 md:px-4">
+      <p class="text-[10px] font-normal text-slate-400">
+        <a routerLink="/diplomas" class="hover:text-slate-600">Diplomas</a>
+        <span class="mx-1">/</span>
+        <span class="text-blue-600">Add New Diploma</span>
+      </p>
+    </header>
+
+    <div class="flex items-center justify-end gap-2">
+      <button
+        type="button"
+        (click)="cancel()"
+        class="flex items-center gap-1.5 rounded-sm bg-slate-100 px-3 py-2 text-[10px] font-medium text-slate-600 transition hover:bg-slate-200"
+      >
+        <i class="fa-solid fa-xmark"></i>
+        Cancel
+      </button>
+
+     <button
+  type="button"
+  (click)="save()"
+  [disabled]="saving()"
+  class="flex items-center gap-1.5 rounded-sm bg-emerald-500 px-3 py-2 text-[10px] font-medium text-white shadow-sm transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+>
+  <i class="fa-regular fa-floppy-disk"></i>
+  {{ saving() ? 'Saving...' : 'Save' }}
+</button>
+    </div>
+  </div>
+  @if (error()) {
+  <div class="mb-4 border border-red-200 bg-red-50 p-3 text-[10px] text-red-600">
+    {{ error() }}
+  </div>
+}
+  <!-- Diploma Information -->
+  <section class="border border-slate-200 bg-white">
+    <div class="flex h-7 items-center bg-[#1a56ff] px-2.5 text-white">
+      <h2 class="text-[10px] font-medium">Diploma Information</h2>
+    </div>
+
+    <div class="space-y-4 px-3 py-3">
+      <!-- Image -->
+      <div>
+        <label class="mb-1.5 block text-[10px] font-medium text-slate-700">Image</label>
+
+        <label
+          for="diploma-image"
+          (dragover)="onDragOver($event)"
+          (dragleave)="isDragging.set(false)"
+          (drop)="onDrop($event)"
+          class="relative flex h-14 cursor-pointer items-center justify-center border border-dashed bg-white transition"
+          [class.border-blue-400]="isDragging()"
+          [class.bg-blue-50]="isDragging()"
+          [class.border-slate-200]="!isDragging()"
+        >
+          @if (previewUrl()) {
+            <img
+              [src]="previewUrl()"
+              alt="Diploma preview"
+              class="absolute left-3 h-10 w-10 rounded-sm object-cover"
+            />
+          } @else {
+            <i class="fa-regular fa-image absolute left-3 text-2xl text-slate-200"></i>
+          }
+
+          <p class="flex items-center gap-1.5 text-[9px] text-slate-500">
+            <i class="fa-solid fa-cloud-arrow-up text-slate-400"></i>
+            Drop an image here or
+            <span class="text-blue-600">select from your computer</span>
+          </p>
+
+          <input
+            id="diploma-image"
+            type="file"
+            accept="image/*"
+            class="hidden"
+            (change)="onFileSelected($event)"
+          />
+        </label>
+      </div>
+
+      <!-- Title -->
+      <div>
+        <label for="title" class="mb-1.5 block text-[10px] font-medium text-slate-700">Title</label>
+        <input
+          id="title"
+          type="text"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
+          class="h-8 w-full rounded-sm border border-slate-200 bg-white px-2.5 text-[10px] text-slate-600 outline-none transition focus:border-blue-400"
+        />
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="description" class="mb-1.5 block text-[10px] font-medium text-slate-700">
+          Description
+        </label>
+        <textarea
+          id="description"
+          rows="4"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+          class="w-full resize-none rounded-sm border border-slate-200 bg-white p-2.5 text-[10px] text-slate-600 outline-none transition focus:border-blue-400"
+        ></textarea>
+      </div>
+    </div>
+  </section>
+</div>
