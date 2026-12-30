@@ -1,58 +1,169 @@
-<div class="min-h-full bg-[#f8fafc]">
-  <header class="bg-white px-3 py-2">
-    <p class="border-b border-slate-200 pb-2 text-[10px] text-slate-400">
-      <a routerLink="/exam-dashboard">Exams</a> /
-      <a [routerLink]="['/exam-details', examId]">Exam</a> /
-      <span class="text-blue-600">New Question</span>
-    </p>
+<div class="min-h-full bg-gray-100 font-mono text-sm text-gray-800">
+  <nav class="border-b border-gray-200 bg-white px-4 py-3 text-gray-400">
+    <a routerLink="/exam-dashboard" class="hover:text-gray-600">Exams</a>
+    <span class="mx-2">/</span>
+    <span class="text-blue-600">{{ isEdit ? 'Edit Question' : 'Create New Question' }}</span>
+  </nav>
 
-    <div class="flex items-center justify-between gap-3 pt-2 text-[10px]">
-      <h1 class="text-xs font-semibold text-slate-800">New Question</h1>
-      <div class="flex gap-2">
-        <a [routerLink]="['/exam-details', examId]" class="rounded-sm bg-slate-200 px-4 py-2 text-slate-700">
-          <i class="fa-solid fa-xmark mr-1"></i> Cancel
-        </a>
-        <button (click)="save()" [disabled]="saving()"
-          class="rounded-sm bg-emerald-500 px-4 py-2 text-white disabled:opacity-40">
-          <i class="fa-regular fa-floppy-disk mr-1"></i> {{ saving() ? 'Saving...' : 'Save' }}
+  <header class="flex flex-wrap items-center justify-between gap-3 bg-white px-6 py-4">
+    <div>
+      @if (!isEdit) {
+        <button type="button" (click)="toggleBulk()" [attr.aria-pressed]="bulk()"
+          class="flex h-10 cursor-pointer items-center gap-2 px-4"
+          [class]="bulk() ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+          <i class="fa-regular fa-clone"></i> Bulk Add Mode
         </button>
-      </div>
+      }
+    </div>
+
+    <div class="flex gap-2">
+      <a [routerLink]="isEdit ? ['/question', questionId] : examId() ? ['/exam-details', examId()] : ['/exam-dashboard']"
+        class="flex h-10 items-center gap-2 bg-gray-200 px-5 hover:bg-gray-300">
+        <i class="fa-solid fa-xmark"></i> Cancel
+      </a>
+      <button type="button" (click)="save()" [disabled]="saving() || loading()"
+        class="flex h-10 cursor-pointer items-center gap-2 bg-emerald-500 px-5 text-white hover:bg-emerald-600 disabled:opacity-50">
+        <i class="fa-regular fa-floppy-disk"></i> {{ saving() ? 'Saving...' : 'Save' }}
+      </button>
     </div>
   </header>
 
-  <div class="space-y-3 p-3 text-[10px] text-slate-700">
+  <div class="space-y-6 p-6">
     @if (error()) {
-      <div class="border border-red-200 bg-red-50 p-3 text-red-600">{{ error() }}</div>
+      <p role="alert" class="border border-red-200 bg-red-50 p-3 text-red-600">{{ error() }}</p>
     }
 
     <section class="bg-white">
-      <h2 class="bg-[#2463eb] px-2.5 py-2 font-medium text-white">Question Information</h2>
-      <label class="block p-2.5">
-        <span class="mb-1 block font-medium">Question</span>
-        <input [value]="text()" (input)="text.set($any($event.target).value)"
-          class="h-8 w-full border border-slate-200 px-2 outline-none focus:border-blue-400" />
-      </label>
+      <h2 class="bg-blue-600 px-3 py-2.5 font-semibold text-white">
+        {{ bulk() ? 'Exam Info' : 'Question Information' }}
+      </h2>
+
+      <div class="space-y-4 p-4">
+        <label class="block">
+          <span class="mb-1.5 block">Exam</span>
+          @if (isEdit) {
+            <input [value]="examTitle()" disabled
+              class="h-11 w-full border border-gray-200 bg-gray-50 px-3 text-gray-500" />
+          } @else {
+            <span class="relative block">
+              <select (change)="examId.set($any($event.target).value)"
+                class="h-11 w-full appearance-none border border-gray-200 bg-white !bg-none px-3 pr-10 outline-none focus:border-blue-500">
+                <option value="" disabled [selected]="!examId()">Select exam</option>
+                @for (exam of exams(); track exam.id) {
+                  <option [value]="exam.id" [selected]="exam.id === examId()" [disabled]="exam.immutable">
+                    {{ exam.title }}
+                  </option>
+                }
+              </select>
+              <i class="fa-solid fa-chevron-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+            </span>
+          }
+        </label>
+
+        @if (!bulk()) {
+          <ng-container *ngTemplateOutlet="headline" />
+        }
+      </div>
     </section>
 
     <section class="bg-white">
-      <div class="flex items-center justify-between bg-[#2463eb] px-2.5 py-2 text-white">
-        <h2 class="font-medium">Answers</h2>
-        <button (click)="addAnswer()"><i class="fa-solid fa-plus mr-1"></i> Add Answer</button>
-      </div>
+      <h2 class="bg-blue-600 px-3 py-2.5 font-semibold text-white">
+        {{ bulk() ? 'Questions' : 'Question Answers' }}
+      </h2>
 
-      @for (answer of answers(); track $index) {
-        <div class="flex items-center gap-2 border-b border-slate-100 px-2.5 py-2">
-          <input type="radio" name="correct" [checked]="answer.isCorrect" (change)="setCorrect($index)"
-            aria-label="Correct answer" />
-          <input [value]="answer.text" (input)="setAnswerText($index, $any($event.target).value)"
-            placeholder="Answer text"
-            class="h-8 min-w-0 flex-1 border border-slate-200 px-2 outline-none focus:border-blue-400" />
-          <button (click)="removeAnswer($index)" [disabled]="answers().length <= 2"
-            class="text-red-600 disabled:opacity-30" aria-label="Remove answer">
-            <i class="fa-regular fa-trash-can"></i>
+      @if (bulk()) {
+        <div class="flex overflow-x-auto">
+          @for (question of questions(); track question.id) {
+            <div class="group relative min-w-20 flex-1 border"
+              [class]="question.id === current().id ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-gray-200'">
+              <button type="button" (click)="activeId.set(question.id)" class="h-10 w-full cursor-pointer">
+                Q{{ $index + 1 }}
+              </button>
+              @if (questions().length > 1) {
+                <button type="button" (click)="removeQuestion(question.id)" aria-label="Remove question"
+                  class="absolute right-1 top-0 cursor-pointer text-xs text-red-600 opacity-0 group-hover:opacity-100 focus:opacity-100">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              }
+            </div>
+          }
+          <button type="button" (click)="addQuestion()" aria-label="Add question"
+            class="w-10 shrink-0 cursor-pointer bg-gray-200 hover:bg-gray-300">
+            <i class="fa-solid fa-plus"></i>
           </button>
         </div>
+
+        <div class="space-y-4 border border-blue-500 p-3">
+          <ng-container *ngTemplateOutlet="headline" />
+          <ng-container *ngTemplateOutlet="answersList" />
+        </div>
+      } @else {
+        <ng-container *ngTemplateOutlet="answersList" />
       }
     </section>
   </div>
 </div>
+
+<ng-template #headline>
+  <label class="block">
+    <span class="mb-1.5 block">Question Headline</span>
+    <input [value]="current().text" (input)="setText($any($event.target).value)"
+      class="h-11 w-full border border-gray-200 px-3 outline-none focus:border-blue-500" />
+  </label>
+</ng-template>
+
+<ng-template #answersList>
+  <div>
+    <div class="flex items-center justify-between bg-gray-200">
+      <span class="pl-14">Body</span>
+      <button type="button" (click)="openAddRow()"
+        class="flex h-10 w-36 cursor-pointer items-center justify-center gap-2 bg-emerald-500 text-white hover:bg-emerald-600">
+        <i class="fa-solid fa-plus"></i> Add Answer
+      </button>
+    </div>
+
+    @for (answer of current().answers; track $index) {
+      <div class="flex items-stretch border-b border-gray-100">
+        <button type="button" (click)="removeAnswer($index)" aria-label="Remove answer"
+          class="w-12 shrink-0 cursor-pointer bg-red-50 text-red-600 hover:bg-red-100">
+          <i class="fa-regular fa-trash-can"></i>
+        </button>
+
+        <p class="min-w-0 flex-1 break-words px-3 py-3">{{ answer.text }}</p>
+
+        <div class="flex items-center pr-2">
+          @if (answer.isCorrect) {
+            <span class="px-2 text-xs text-emerald-500">
+              <i class="fa-solid fa-check-double mr-1"></i> Correct Answer
+            </span>
+          } @else {
+            <button type="button" (click)="setCorrect($index)"
+              class="cursor-pointer bg-gray-200 px-3 py-1.5 text-xs hover:bg-gray-300">
+              <i class="fa-solid fa-check mr-1"></i> Mark Correct
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (current().adding) {
+      <div class="flex items-center gap-2 bg-emerald-50 py-1.5 pr-2">
+        <div class="flex w-12 shrink-0 justify-center">
+          <button type="button" (click)="closeAddRow()" aria-label="Cancel new answer"
+            class="h-7 w-7 cursor-pointer rounded-full border border-gray-300 bg-white text-gray-500">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <input [value]="current().draft" (input)="setDraft($any($event.target).value)"
+          (keydown.enter)="addAnswer()" placeholder="Enter answer body" aria-label="Answer body"
+          class="h-10 min-w-0 flex-1 border border-emerald-500 bg-white px-3 outline-none" />
+
+        <button type="button" (click)="addAnswer()" [disabled]="!current().draft.trim()"
+          class="flex h-10 w-32 cursor-pointer items-center justify-center gap-2 bg-emerald-500 text-white hover:bg-emerald-600 disabled:cursor-not-allowed">
+          <i class="fa-solid fa-plus"></i> Add
+        </button>
+      </div>
+    }
+  </div>
+</ng-template>

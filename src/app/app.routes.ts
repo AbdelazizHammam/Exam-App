@@ -9,11 +9,7 @@ import { isLoggedGuard } from './core/guards/is-logged-guard';
 import { NotfoundComponent } from './features/notfound/notfound.component';
 
 export const routes: Routes = [
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
 
   // Auth Layout
   {
@@ -85,11 +81,7 @@ export const routes: Routes = [
         (c) => c.AdminLayoutComponent,
       ),
     children: [
-      {
-        path: '',
-        redirectTo: 'admin',
-        pathMatch: 'full',
-      },
+      { path: '', redirectTo: 'admin', pathMatch: 'full' },
       {
         path: 'admin',
         loadComponent: () =>
@@ -146,13 +138,25 @@ export const routes: Routes = [
           ),
         title: 'New Question',
       },
+      {
+        path: 'question-edit/:id',
+        loadComponent: () =>
+          import('./features/new-question/new-question.component').then(
+            (c) => c.NewQuestionComponent,
+          ),
+        title: 'Edit Question',
+      },
+      {
+        path: 'question/:id',
+        loadComponent: () =>
+          import('./features/question-view/question-view.component').then(
+            (c) => c.QuestionViewComponent,
+          ),
+        title: 'Question Details',
+      },
     ],
   },
 
   // Not Found
-  {
-    path: '**',
-    component: NotfoundComponent,
-    title: 'Not Found',
-  },
+  { path: '**', component: NotfoundComponent, title: 'Not Found' },
 ];

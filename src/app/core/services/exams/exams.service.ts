@@ -5,12 +5,18 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 
 import { CreateExamPayload, Exam, ExamsResponse } from '../../models/exams.interface';
+import { QuestionResponse } from '../../models/question.interface';
 
 import {
   ExamQuestionsResponse,
   ExamSubmitResponse,
   SubmitExamPayload,
 } from '../../../features/exam/state/exam-state.interface';
+
+type QuestionPayload = {
+  text: string;
+  answers: { text: string; isCorrect: boolean }[];
+};
 
 @Injectable({
   providedIn: 'root',
@@ -62,20 +68,36 @@ export class ExamsService {
     return this.httpClient.delete(environment.baseUrl + `exams/${id}`);
   }
 
-  deleteQuestion(id: string): Observable<unknown> {
-    return this.httpClient.delete(environment.baseUrl + `questions/${id}`);
-  }
-  //update exam
+  // Update Exam
   updateExam(id: string, payload: CreateExamPayload): Observable<Exam> {
     return this.httpClient.put<Exam>(environment.baseUrl + `exams/${id}`, payload);
   }
 
-  //questions admin
-  createQuestion(payload: {
-    text: string;
-    examId: string;
-    answers: { text: string; isCorrect: boolean }[];
-  }): Observable<unknown> {
-    return this.httpClient.post(environment.baseUrl + 'questions', payload);
+  // Create Question
+  createQuestion(payload: QuestionPayload & { examId: string }): Observable<unknown> {
+    const { examId, ...question } = payload;
+    return this.httpClient.post(environment.baseUrl + `questions/exam/${examId}`, question);
+  }
+
+  // Create Questions (Bulk)
+  createQuestionsBulk(examId: string, questions: QuestionPayload[]): Observable<unknown> {
+    return this.httpClient.post(environment.baseUrl + `questions/exam/${examId}/bulk`, {
+      questions,
+    });
+  }
+
+  // Question View
+  getQuestionById(id: string): Observable<QuestionResponse> {
+    return this.httpClient.get<QuestionResponse>(environment.baseUrl + `questions/${id}`);
+  }
+
+  // Update Question
+  updateQuestion(id: string, question: QuestionPayload): Observable<unknown> {
+    return this.httpClient.put(environment.baseUrl + `questions/${id}`, question);
+  }
+
+  // Delete Question
+  deleteQuestion(id: string): Observable<unknown> {
+    return this.httpClient.delete(environment.baseUrl + `questions/${id}`);
   }
 }
