@@ -1,0 +1,124 @@
+<div class="min-h-full bg-[#f8fafc]">
+  <header class="bg-white px-3 py-2">
+    <p class="border-b border-slate-200 pb-2 text-[10px] text-slate-400">
+      <a routerLink="/exam-dashboard">Exams</a> / <span class="text-blue-600">New</span>
+    </p>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div>
+        <h1 class="text-xs font-semibold text-slate-800">{{ form.controls.title.value || 'New Exam' }}</h1>
+        <p class="text-[10px] text-slate-400">Diploma: {{ diplomaTitle() || '—' }}</p>
+      </div>
+
+      <div class="flex gap-2 text-[10px]">
+        <a routerLink="/exam-dashboard" class="rounded-sm bg-slate-200 px-4 py-2 text-slate-700">
+          <i class="fa-solid fa-xmark mr-1"></i> Cancel
+        </a>
+        <button (click)="save()" [disabled]="saving()"
+          class="rounded-sm bg-emerald-500 px-4 py-2 text-white disabled:opacity-40">
+          <i class="fa-regular fa-floppy-disk mr-1"></i> {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="space-y-3 p-3">
+    @if (error()) {
+      <div class="border border-red-200 bg-red-50 p-3 text-xs text-red-600">{{ error() }}</div>
+    }
+
+    <section class="bg-white text-[10px] text-slate-700">
+      <h2 class="bg-[#2463eb] px-2.5 py-2 font-medium text-white">Exam Information</h2>
+
+      <form [formGroup]="form" class="grid gap-3 p-2.5 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-1 block font-medium">Title</span>
+          <input formControlName="title" class="h-8 w-full border border-slate-200 px-2 outline-none focus:border-blue-400" />
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block font-medium">Diploma</span>
+          <select formControlName="diplomaId" class="h-10 w-full border border-slate-200 bg-white px-2">
+            <option value="">Select diploma</option>
+            @for (diploma of diplomas(); track diploma.id) {
+              <option [value]="diploma.id">{{ diploma.title }}</option>
+            }
+          </select>
+        </label>
+
+        <div>
+          <p class="mb-1 font-medium">Image</p>
+          @if (form.controls.image.value; as image) {
+            <div class="flex items-center gap-2 border border-slate-200 bg-slate-50 p-1.5">
+              <img [src]="image" alt="Exam image" class="h-12 w-12 object-cover" />
+              <span class="min-w-0 flex-1 truncate">{{ imageName() }}</span>
+              <a [href]="image" target="_blank" rel="noopener" class="text-blue-600" aria-label="Open image">
+                <i class="fa-solid fa-download"></i>
+              </a>
+              <button type="button" (click)="removeImage()" class="text-red-600" aria-label="Remove image">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          } @else {
+            <input #imageUrl type="url" placeholder="Paste image URL then press Enter or click outside"
+              (change)="form.controls.image.setValue(imageUrl.value)"
+              class="h-8 w-full border border-slate-200 px-2 outline-none focus:border-blue-400" />
+          }
+        </div>
+
+        <label class="block">
+          <span class="mb-1 block font-medium">Description</span>
+          <textarea formControlName="description" rows="3"
+            class="w-full border border-slate-200 p-2 outline-none focus:border-blue-400"></textarea>
+        </label>
+
+        <label class="block">
+          <span class="mb-1 block font-medium">Duration (min)</span>
+          <input type="number" min="1" formControlName="duration"
+            class="h-8 w-full border border-slate-200 px-2 outline-none focus:border-blue-400" />
+        </label>
+      </form>
+    </section>
+
+    <section class="bg-white text-[10px] text-slate-700">
+      <div class="flex items-center justify-between bg-[#2463eb] px-2.5 py-2 text-white">
+        <h2 class="font-medium">Exam Questions</h2>
+        <button type="button" (click)="addQuestion()" [disabled]="saving()">
+          <i class="fa-solid fa-plus mr-1"></i> Add Question
+        </button>
+      </div>
+
+      @for (question of questions(); track question; let q = $index) {
+        <fieldset [disabled]="saving()" class="space-y-2 border-b border-slate-200 p-2.5">
+          <div class="flex items-center gap-2">
+            <input [value]="question.text" (input)="question.text = $any($event.target).value"
+              placeholder="Question text"
+              class="h-8 min-w-0 flex-1 border border-slate-200 px-2 font-medium outline-none focus:border-blue-400" />
+            <button type="button" (click)="removeQuestion(question)" class="text-red-600" aria-label="Remove question">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+
+          @for (answer of question.answers; track $index) {
+            <div class="flex items-center gap-2 pl-4">
+              <input type="radio" [name]="'correct-' + q" [checked]="answer.isCorrect"
+                (change)="setCorrect(question, $index)" aria-label="Correct answer" />
+              <input [value]="answer.text" (input)="answer.text = $any($event.target).value" placeholder="Answer text"
+                class="h-8 min-w-0 flex-1 border border-slate-200 px-2 outline-none focus:border-blue-400" />
+              <button type="button" (click)="removeAnswer(question, $index)" [disabled]="question.answers.length <= 2"
+                class="text-slate-500 disabled:opacity-30" aria-label="Remove answer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          }
+
+          <button type="button" (click)="addAnswer(question)" class="pl-4 text-blue-600">
+            <i class="fa-solid fa-plus mr-1"></i> Add Answer
+          </button>
+        </fieldset>
+      } @empty {
+        <p class="p-6 text-center text-slate-500">No questions yet. Press "Add Question".</p>
+      }
+    </section>
+  </div>
+</div>

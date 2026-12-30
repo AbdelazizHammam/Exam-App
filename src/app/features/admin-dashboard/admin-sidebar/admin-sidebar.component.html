@@ -1,0 +1,108 @@
+
+<!-- Mobile Overlay -->
+@if (isSidebarOpen()) {
+
+  <div
+    class="fixed inset-0 z-40 bg-black/50 md:hidden"
+    (click)="closeSidebar()">
+  </div>
+
+}
+
+<aside
+  (click)="$event.stopPropagation()"
+  class="fixed  inset-y-0 left-0 z-50 flex h-screen w-55 shrink-0 flex-col bg-[#1e293b] px-4 py-4 text-white transition-transform duration-300 md:static md:translate-x-0"
+  [class.-translate-x-full]="!isSidebarOpen()"
+  [class.translate-x-0]="isSidebarOpen()">
+
+  <!-- Logo -->
+  <div class="mb-8">
+
+    <img
+      src="/logo.png"
+      alt="Elevate"
+      class="my-1 h-8 w-auto max-w-full object-contain object-left"
+    />
+
+    <div class="mt-1 flex items-center gap-1.5 text-[10px] font-semibold">
+
+      <span class="flex h-4 w-4 items-center justify-center text-white">
+        <svg lucideFolderCode></svg>
+      </span>
+
+      Exam App
+
+    </div>
+
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex-1 space-y-1.5">
+
+    <a
+      routerLink="/admin"
+      (click)="closeSidebar()"
+      routerLinkActive="bg-slate-700 border-slate-500 text-white"
+      class="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2.5 text-[10px] text-slate-300 transition hover:bg-slate-700 hover:text-white">
+
+      <i class="fa-solid fa-graduation-cap text-[10px]"></i>
+      Diplomas
+
+    </a>
+
+    <a
+      routerLink="/exam-dashboard"
+      (click)="closeSidebar()"
+      routerLinkActive="bg-slate-700 border-slate-500 text-white"
+      class="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2.5 text-[10px] text-slate-300 transition hover:bg-slate-700 hover:text-white">
+
+      <i class="fa-solid fa-book-open text-[10px]"></i>
+      Exams
+
+    </a>
+
+    <a
+      routerLink="/admin/account"
+      (click)="closeSidebar()"
+      routerLinkActive="bg-slate-700 border-slate-500 text-white"
+      class="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2.5 text-[10px] text-slate-300 transition hover:bg-slate-700 hover:text-white">
+
+      <i class="fa-regular fa-user text-[10px]"></i>
+      Account Settings
+
+    </a>
+
+    <a
+      routerLink="/admin/audit-logs"
+      (click)="closeSidebar()"
+      routerLinkActive="bg-slate-700 border-slate-500 text-white"
+      class="flex items-center gap-2 rounded-sm border border-transparent px-2 py-2.5 text-[10px] text-slate-300 transition hover:bg-slate-700 hover:text-white">
+
+      <i class="fa-solid fa-list text-[10px]"></i>
+      Audit Log
+
+    </a>
+
+  </nav>
+
+  <!-- Profile -->
+  <div class="mt-auto pt-5">
+    <div class="flex items-center gap-3">
+      <img
+        src="https://i.pravatar.cc/100?img=12"
+        class="h-10 w-10 shrink-0 rounded-md border border-slate-300 object-cover"
+        alt="User"
+      />
+
+      <div class="min-w-0 flex-1">
+        <p class="text-xs font-semibold ">Firstname</p>
+        <p class="truncate text-[10px] text-slate-400">user-email@example.com</p>
+      </div>
+
+      <button type="button" class="shrink-0 text-slate-400 transition hover:text-slate-600">
+        <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+      </button>
+    </div>
+  </div>
+
+</aside>

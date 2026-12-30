@@ -1,3 +1,4 @@
+<!-- Mobile Toggle -->
 <button
   type="button"
   data-drawer-target="logo-sidebar"
@@ -17,8 +18,8 @@
 >
   <!-- Logo -->
   <div class="mb-12">
-    <!-- <h1 class="text-3xl font-black tracking-tight text-slate-700">ELEVATE</h1> -->
-    <img src="/logo.png" alt="Logo" class="h-10 w-auto my-2 brightness-0" />
+    <img src="/logo.png" alt="Logo" class="my-2 h-10 w-auto brightness-0" />
+
     <div class="mt-1 flex items-center gap-2 text-sm font-semibold text-blue-600">
       <span class="flex h-5 w-5 items-center justify-center rounded bg-blue-600 text-xs text-white">
         E
@@ -32,9 +33,11 @@
     <!-- Diplomas -->
     <a
       routerLink="/dashboard"
-      (click)="activeMenu.set('diplomas'); accountMenuOpen.set(false)"
+      routerLinkActive
+      [routerLinkActiveOptions]="{ exact: true }"
+      #diplomasActive="routerLinkActive"
       [class]="
-        activeMenu() === 'diplomas'
+        diplomasActive.isActive
           ? 'flex w-full items-center gap-3 border border-blue-300 bg-blue-100/70 px-3 py-2.5 text-sm font-medium text-blue-600 transition'
           : 'flex w-full items-center gap-3 border border-transparent px-3 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-blue-100'
       "
@@ -44,55 +47,20 @@
     </a>
 
     <!-- Account Settings -->
-    <div>
-      <button
-        type="button"
-        (click)="activeMenu.set('account'); accountMenuOpen.update((value) => !value)"
-        [class]="
-          activeMenu() === 'account'
-            ? 'flex w-full items-center gap-3 border border-blue-300 bg-blue-100/70 px-3 py-2.5 text-sm font-medium text-blue-600 transition'
-            : 'flex w-full items-center gap-3 border border-transparent px-3 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-blue-100'
-        "
-      >
-        <i class="fa-regular fa-user text-xs"></i>
-        Account Settings
-      </button>
-
-      <!-- Dropdown -->
-      @if (accountMenuOpen()) {
-        <div
-          class="ml-2 mt-1 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm"
-        >
-          <!-- Account -->
-          <a
-            routerLink="/account"
-            class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 text-sm text-slate-700 transition hover:bg-blue-50"
-          >
-            <i class="fa-regular fa-user text-slate-400"></i>
-            Account
-          </a>
-
-          <!-- Dashboard -->
-          <a
-            routerLink="/dashboard"
-            class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 text-sm text-slate-700 transition hover:bg-blue-50"
-          >
-            <i class="fa-solid fa-gear text-slate-400"></i>
-            Dashboard
-          </a>
-
-          <!-- Logout -->
-          <button
-            type="button"
-            (cancel)="logout()"
-            class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-red-500 transition hover:bg-red-50"
-          >
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            Logout
-          </button>
-        </div>
-      }
-    </div>
+    <a
+      routerLink="/account"
+      routerLinkActive
+      [routerLinkActiveOptions]="{ exact: true }"
+      #accountActive="routerLinkActive"
+      [class]="
+        accountActive.isActive
+          ? 'flex w-full items-center gap-3 border border-blue-300 bg-blue-100/70 px-3 py-2.5 text-sm font-medium text-blue-600 transition'
+          : 'flex w-full items-center gap-3 border border-transparent px-3 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-blue-100'
+      "
+    >
+      <i class="fa-regular fa-user text-xs"></i>
+      Account Settings
+    </a>
   </nav>
 
   <!-- User Profile -->
@@ -106,7 +74,6 @@
 
       <div class="min-w-0 flex-1">
         <p class="text-xs font-semibold text-blue-600">Firstname</p>
-
         <p class="truncate text-[10px] text-slate-400">user-email@example.com</p>
       </div>
 

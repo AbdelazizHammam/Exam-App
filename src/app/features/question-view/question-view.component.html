@@ -1,0 +1,93 @@
+<div class="min-h-full bg-gray-100 font-mono">
+  @if (question(); as q) {
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 border-b border-gray-200 bg-white px-4 py-3 text-sm text-gray-400">
+      <a routerLink="/exam-dashboard" class="hover:text-gray-600">Exams</a>
+      <span>/</span>
+      <a [routerLink]="['/exam-details', q.examId]" class="max-w-40 truncate hover:text-gray-600">
+        {{ q.exam.title }}
+      </a>
+      <span>/</span>
+      <a [routerLink]="['/exam-details', q.examId]" class="hover:text-gray-600">Questions</a>
+      <span>/</span>
+      <span class="min-w-0 truncate text-blue-600">{{ q.text }}</span>
+    </nav>
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-4">
+      <div class="min-w-0">
+        <h1 class="break-words font-sans text-lg font-semibold text-gray-900">{{ q.text }}</h1>
+        <p class="mt-1 text-sm text-gray-400">
+          Exam:
+          <a [routerLink]="['/exam-details', q.examId]" class="underline hover:text-gray-600">
+            {{ q.exam.title }}
+            <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-xs"></i>
+          </a>
+        </p>
+      </div>
+
+      <div class="flex gap-3">
+        @if (q.immutable) {
+          <span class="flex h-10 items-center gap-2 bg-gray-200 px-4 text-sm text-gray-800">
+            <i class="fa-solid fa-ban"></i> Immutable
+          </span>
+        }
+        <button
+          type="button"
+          (click)="editQuestion()"
+          class="flex h-10 cursor-pointer items-center gap-2 bg-blue-600 px-5 text-sm text-white hover:bg-blue-700"
+        >
+          <i class="fa-solid fa-pencil"></i> Edit
+        </button>
+        <button
+          type="button"
+          (click)="deleteQuestion()"
+          [disabled]="deleting()"
+          class="flex h-10 cursor-pointer items-center gap-2 bg-red-600 px-5 text-sm text-white hover:bg-red-700 disabled:opacity-50"
+        >
+          <i class="fa-regular fa-trash-can"></i> {{ deleting() ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Details -->
+    <main class="p-6">
+      @if (deleteError()) {
+        <p role="alert" class="mb-3 text-sm text-red-600">{{ deleteError() }}</p>
+      }
+
+      <dl class="space-y-4 bg-white p-4 text-sm">
+        <div>
+          <dt class="text-gray-400">Headline</dt>
+          <dd class="mt-1 break-words text-gray-900">{{ q.text }}</dd>
+        </div>
+        <div>
+          <dt class="text-gray-400">Exam</dt>
+          <dd class="mt-1">
+            <a [routerLink]="['/exam-details', q.examId]" class="text-gray-900 hover:text-blue-600">
+              {{ q.exam.title }}
+              <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-gray-400">Answers</dt>
+          <dd class="mt-1 text-gray-900">{{ q.answers.length }}</dd>
+        </div>
+      </dl>
+    </main>
+  } @else if (questionResource.isLoading()) {
+    <p class="p-6 text-center text-sm text-gray-500">Loading question...</p>
+  } @else {
+    <div class="p-6 text-center text-sm">
+      <p class="text-red-600">Could not load the question.</p>
+      <button
+        type="button"
+        (click)="questionResource.reload()"
+        class="mt-2 cursor-pointer text-blue-600 underline"
+      >
+        Try again
+      </button>
+    </div>
+  }
+</div>

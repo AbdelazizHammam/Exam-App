@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-
+import { NgxOtpInputComponent } from 'ngx-otp-input';
 import {
   AbstractControl,
   FormBuilder,
@@ -17,7 +17,13 @@ import { InputComponent } from '../../../shared/components/input/input.component
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, LeftContentComponent, InputComponent, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    LeftContentComponent,
+    InputComponent,
+    RouterLink,
+    NgxOtpInputComponent,
+  ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })
@@ -30,7 +36,7 @@ export class RegisterComponent implements OnInit {
   isLoading = signal(false);
   msgError = signal('');
   currentStep = signal(1);
-
+  readonly model = signal({ otp: '' });
   registerForm!: FormGroup;
 
   ngOnInit(): void {
@@ -45,7 +51,7 @@ export class RegisterComponent implements OnInit {
         email: [null, [Validators.required, Validators.email]],
 
         // Step 2: OTP
-        code: [null, [Validators.required]],
+        code: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
 
         // Step 3: Personal Information
         username: [null, [Validators.required]],
